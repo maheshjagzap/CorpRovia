@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "CorpRoviaApp",
+    "name": "CorpRovia",
     "slug": "CorpRoviaApp",
     "version": "1.0.0",
     "scheme": "corprovia",
@@ -12,7 +12,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#E8F4FC",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -25,6 +25,9 @@
     "plugins": [
       "expo-router",
       "expo-status-bar"
-    ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }

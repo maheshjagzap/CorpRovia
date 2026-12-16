@@ -1,19 +1,79 @@
 import { Tabs } from 'expo-router';
-import { Text } from 'react-native';
-import { colors } from '../../theme/tokens';
-
-function TabIcon({ label }: { label: string }) {
-  return <Text style={{ color: colors.primary, fontSize: 11, fontWeight: '800' }}>{label}</Text>;
-}
+import { TabIcon } from '../../components/TabIcon';
+import { colors, shadow } from '../../theme/tokens';
 
 export default function AdminLayout() {
   return (
-    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: colors.primary, tabBarInactiveTintColor: colors.textMuted }}>
-      <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: () => <TabIcon label="HOME" /> }} />
-      <Tabs.Screen name="vehicles" options={{ title: 'Vehicles', tabBarIcon: () => <TabIcon label="VEH" /> }} />
-      <Tabs.Screen name="drivers" options={{ title: 'Drivers', tabBarIcon: () => <TabIcon label="DRV" /> }} />
-      <Tabs.Screen name="employees" options={{ title: 'Employees', tabBarIcon: () => <TabIcon label="EMP" /> }} />
-      <Tabs.Screen name="trips" options={{ title: 'Trips', tabBarIcon: () => <TabIcon label="TRP" /> }} />
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textMuted,
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+          borderTopWidth: 1,
+          ...shadow.sm,
+          height: 60,
+          paddingBottom: 6,
+          paddingTop: 4,
+        },
+        tabBarLabelStyle: { display: 'none' },
+      }}
+    >
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: 'Home',
+          tabBarIcon: ({ focused, color }) => (
+            <TabIcon emoji="🏠" label="Home" focused={focused} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="vehicles"
+        options={{
+          title: 'Vehicles',
+          tabBarIcon: ({ focused, color }) => (
+            <TabIcon emoji="🚌" label="Vehicles" focused={focused} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="drivers"
+        options={{
+          title: 'Drivers',
+          tabBarIcon: ({ focused, color }) => (
+            <TabIcon emoji="👤" label="Drivers" focused={focused} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="employees"
+        options={{
+          title: 'Employees',
+          tabBarIcon: ({ focused, color }) => (
+            <TabIcon emoji="👥" label="Employees" focused={focused} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="trips"
+        options={{
+          title: 'Trips',
+          tabBarIcon: ({ focused, color }) => (
+            <TabIcon emoji="🗓" label="Trips" focused={focused} color={color} />
+          ),
+        }}
+      />
+      {/* Detail and form screens — hidden from tab bar */}
+      <Tabs.Screen name="vehicle-details" options={{ href: null }} />
+      <Tabs.Screen name="add-vehicle" options={{ href: null }} />
+      <Tabs.Screen name="driver-details" options={{ href: null }} />
+      <Tabs.Screen name="add-driver" options={{ href: null }} />
+      <Tabs.Screen name="employee-details" options={{ href: null }} />
+      <Tabs.Screen name="trip-details" options={{ href: null }} />
+      <Tabs.Screen name="cab-requests" options={{ href: null }} />
     </Tabs>
   );
 }

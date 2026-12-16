@@ -1,88 +1,164 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card } from '../../components/Card';
+import { ConfirmationBanner } from '../../components/ConfirmationBanner';
+import { FormField } from '../../components/FormField';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { ScreenHeader } from '../../components/ScreenHeader';
+import { SectionHeader } from '../../components/SectionHeader';
 import { StatusBadge } from '../../components/StatusBadge';
+import { DEMO_DATE_NEXT } from '../../data/mockData';
 import { useDemo } from '../../state/DemoContext';
-import { colors, radius, spacing } from '../../theme/tokens';
+import { colors, spacing } from '../../theme/tokens';
 
 export default function CabBooking() {
   const { employees, cabRequests, submitCabRequest } = useDemo();
-  const employee = employees.find((item) => item.id === 'e1')!;
+  const employee = employees.find((e) => e.id === 'e1')!;
+
   const [pickup, setPickup] = useState(employee.preferredPickupStop);
   const [destination, setDestination] = useState('Pune Airport');
-  const [dateTime, setDateTime] = useState('16 Dec 2026, 6:30 PM');
+  const [dateTime, setDateTime] = useState(`${DEMO_DATE_NEXT}, 6:30 PM`);
   const [reason, setReason] = useState('Client meeting');
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState('');
+
+  const myRequests = cabRequests.filter((r) => r.employeeId === employee.id);
+
+  const validate = () => {
+    const e: Record<string, string> = {};
+    if (!pickup.trim()) e.pickup = 'Pickup location is required';
+    if (!destination.trim()) e.destination = 'Destination is required';
+    if (!dateTime.trim()) e.dateTime = 'Date and time are required';
+    if (!reason.trim()) e.reason = 'Reason is required';
+    return e;
+  };
+
+  const handleSubmit = () => {
+    const e = validate();
+    if (Object.keys(e).length > 0) { setErrors(e); return; }
+
+    submitCabRequest({
+      employeeId: employee.id,
+      pickup: pickup.trim(),
+      destination: destination.trim(),
+      dateTime: dateTime.trim(),
+      reason: reason.trim(),
+    });
+    setMessage('Cab request submitted successfully! Status: Pending');
+    setErrors({});
+  };
 
   if (!employee.cabBookingEnabled) {
     return (
       <SafeAreaView style={styles.safe}>
-        <ScrollView contentContainerStyle={styles.content}>
-          <ScreenHeader title="Cab Booking" subtitle="Employee cab permission" />
-          <Card>
-            <Text style={styles.disabledTitle}>Cab booking is not enabled</Text>
-            <Text style={styles.disabledCopy}>Ask a Company Admin to enable cab booking for this employee.</Text>
+        <ScrollView contentContainerStyle={styles.scroll}>
+          <ScreenHeader title="Cab Booking" />
+          <Card style={styles.disabledCard}>
+            <Text style={styles.disabledIcon}>🚫</Text>
+            <Text style={styles.disabledTitle}>Cab booking not enabled</Text>
+            <Text style={styles.disabledCopy}>
+              Cab booking is not enabled for your account. Please contact a Company Admin to enable this permission.
+            </Text>
           </Card>
         </ScrollView>
       </SafeAreaView>
     );
   }
 
-  const submit = () => {
-    if (!pickup.trim() || !destination.trim() || !dateTime.trim() || !reason.trim()) {
-      setMessage('Please complete all required fields.');
-      return;
-    }
-    submitCabRequest({ employeeId: employee.id, pickup: pickup.trim(), destination: destination.trim(), dateTime: dateTime.trim(), reason: reason.trim() });
-    setMessage('Request submitted');
-  };
-
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <ScreenHeader title="Cab Booking" subtitle="Submit a mock cab request" />
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <ScreenHeader title="Cab Booking" subtitle="Request a cab for official travel" />
+
         <Card>
-          <Text style={styles.fieldLabel}>Pickup *</Text>
-          <TextInput value={pickup} onChangeText={setPickup} style={styles.input} />
-          <Text style={styles.fieldLabel}>Destination *</Text>
-          <TextInput value={destination} onChangeText={setDestination} style={styles.input} />
-          <Text style={styles.fieldLabel}>Date and time *</Text>
-          <TextInput value={dateTime} onChangeText={setDateTime} style={styles.input} />
-          <Text style={styles.fieldLabel}>Reason *</Text>
-          <TextInput value={reason} onChangeText={setReason} style={styles.input} multiline />
-          <PrimaryButton label="Submit Request" onPress={submit} />
-          {message ? <Text style={[styles.message, message.includes('complete') && styles.error]}>{message}</Text> : null}
+          <Text style={styles.cardTitle}>New Request</Text>
+          <Text style={styles.cardSub}>All fields marked * are required</Text>
+
+          <FormField
+            label="Pickup Location"
+            required
+            value={pickup}
+            onChangeText={(t) => { setPickup(t); setErrors((e) => ({ ...e, pickup: '' })); }}
+            placeholder="e.g. Aundh, Pune"
+            error={errors.pickup}
+          />
+          <FormField
+            label="Destination"
+            required
+            value={destination}
+            onChangeText={(t) => { setDestination(t); setErrors((e) => ({ ...e, destination: '' })); }}
+            placeholder="e.g. Pune Airport"
+            error={errors.destination}
+          />
+          <FormField
+            label="Date and Time"
+            required
+            value={dateTime}
+            onChangeText={(t) => { setDateTime(t); setErrors((e) => ({ ...e, dateTime: '' })); }}
+            placeholder="e.g. 16 Dec 2026, 6:30 PM"
+            error={errors.dateTime}
+          />
+          <FormField
+            label="Reason"
+            required
+            value={reason}
+            onChangeText={(t) => { setReason(t); setErrors((e) => ({ ...e, reason: '' })); }}
+            placeholder="e.g. Client meeting"
+            multiline
+            error={errors.reason}
+          />
+
+          {message ? (
+            <ConfirmationBanner message={message} type="success" />
+          ) : (
+            <PrimaryButton label="Submit Request" onPress={handleSubmit} />
+          )}
         </Card>
-        {cabRequests.filter((request) => request.employeeId === employee.id).map((request) => (
-          <Card key={request.id}>
-            <View style={styles.requestRow}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.requestTitle}>{request.pickup} → {request.destination}</Text>
-                <Text style={styles.requestMeta}>{request.dateTime}</Text>
-                <Text style={styles.requestMeta}>{request.reason}</Text>
-              </View>
-              <StatusBadge label={request.status} tone="warning" />
-            </View>
-          </Card>
-        ))}
+
+        {myRequests.length > 0 ? (
+          <>
+            <SectionHeader title="My Request History" />
+            {myRequests.map((req) => (
+              <Card key={req.id} style={styles.reqCard}>
+                <View style={styles.reqHeader}>
+                  <View style={styles.reqRoute}>
+                    <Text style={styles.reqRouteText}>{req.pickup}</Text>
+                    <Text style={styles.reqArrow}>→</Text>
+                    <Text style={styles.reqRouteText}>{req.destination}</Text>
+                  </View>
+                  <StatusBadge
+                    label={req.status}
+                    tone={req.status === 'Pending' ? 'warning' : req.status === 'Approved' ? 'success' : 'danger'}
+                  />
+                </View>
+                <Text style={styles.reqMeta}>{req.dateTime}</Text>
+                <Text style={styles.reqMeta}>Reason: {req.reason}</Text>
+              </Card>
+            ))}
+          </>
+        ) : null}
+
+        <View style={styles.bottomSpacer} />
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
-  content: { gap: spacing.sm, padding: spacing.lg },
-  disabledTitle: { color: colors.text, fontSize: 17, fontWeight: '800' },
-  disabledCopy: { color: colors.textMuted, fontSize: 14, lineHeight: 20, marginTop: spacing.sm },
-  fieldLabel: { color: colors.text, fontSize: 13, fontWeight: '700', marginBottom: spacing.xs, marginTop: spacing.sm },
-  input: { backgroundColor: colors.background, borderColor: colors.border, borderRadius: radius.md, borderWidth: 1, color: colors.text, fontSize: 14, minHeight: 48, paddingHorizontal: spacing.md, textAlignVertical: 'top' },
-  message: { backgroundColor: '#DFF3EA', borderRadius: radius.md, color: colors.success, fontSize: 13, fontWeight: '700', marginTop: spacing.md, padding: spacing.md, textAlign: 'center' },
-  error: { backgroundColor: '#F9DFE1', color: colors.danger },
-  requestRow: { alignItems: 'flex-start', flexDirection: 'row' },
-  requestTitle: { color: colors.text, fontSize: 14, fontWeight: '800' },
-  requestMeta: { color: colors.textMuted, fontSize: 12, marginTop: spacing.xs },
+  safe: { backgroundColor: colors.background, flex: 1 },
+  scroll: { gap: spacing.sm, padding: spacing.lg, paddingBottom: spacing.xxxl },
+  disabledCard: { alignItems: 'center', paddingVertical: spacing.xxxl },
+  disabledIcon: { fontSize: 40, marginBottom: spacing.lg },
+  disabledTitle: { color: colors.text, fontSize: 17, fontWeight: '800', textAlign: 'center' },
+  disabledCopy: { color: colors.textMuted, fontSize: 14, lineHeight: 20, marginTop: spacing.sm, textAlign: 'center' },
+  cardTitle: { color: colors.text, fontSize: 15, fontWeight: '800', marginBottom: 2 },
+  cardSub: { color: colors.textMuted, fontSize: 12, marginBottom: spacing.lg },
+  reqCard: {},
+  reqHeader: { alignItems: 'flex-start', flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.sm },
+  reqRoute: { alignItems: 'center', flexDirection: 'row', flex: 1, flexWrap: 'wrap', gap: spacing.sm, marginRight: spacing.md },
+  reqRouteText: { color: colors.navy, fontSize: 13, fontWeight: '700' },
+  reqArrow: { color: colors.textMuted, fontSize: 13 },
+  reqMeta: { color: colors.textMuted, fontSize: 12, marginTop: 2 },
+  bottomSpacer: { height: spacing.xl },
 });

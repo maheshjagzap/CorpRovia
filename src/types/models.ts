@@ -1,7 +1,9 @@
 export type DemoRole = 'admin' | 'driver' | 'employee';
 export type TripStatus = 'Scheduled' | 'Ongoing' | 'Completed';
-export type VehicleStatus = 'Active' | 'On Trip';
-export type VehicleType = 'Bus' | 'Cab';
+export type VehicleStatus = 'Active' | 'On Trip' | 'Inactive';
+export type VehicleType = 'Bus' | 'Cab' | 'Van';
+export type DriverAvailability = 'Available' | 'On Trip' | 'Off Duty';
+export type CabRequestStatus = 'Pending' | 'Approved' | 'Rejected';
 
 export interface Company {
   name: string;
@@ -24,8 +26,9 @@ export interface Driver {
   name: string;
   phone: string;
   assignedVehicleId: string;
-  availability: 'Available' | 'On Trip';
+  availability: DriverAvailability;
   recentTrip: string;
+  licenseNumber: string;
 }
 
 export interface RouteStop {
@@ -68,12 +71,29 @@ export interface CabRequest {
   destination: string;
   dateTime: string;
   reason: string;
-  status: 'Pending';
+  status: CabRequestStatus;
 }
 
 export interface NotificationItem {
   id: string;
   title: string;
+  body: string;
   time: string;
   unread: boolean;
+  type: 'trip' | 'cab' | 'info';
+}
+
+export interface ActivityItem {
+  id: string;
+  title: string;
+  time: string;
+  type: 'trip_start' | 'trip_end' | 'cab_request' | 'permission_change' | 'issue_report';
+}
+
+export interface IssueReport {
+  id: string;
+  driverId: string;
+  type: 'Traffic delay' | 'Vehicle problem' | 'Other';
+  description: string;
+  time: string;
 }

@@ -1,9 +1,19 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { colors, radius, spacing } from '../theme/tokens';
+import { StyleSheet, View, type ViewStyle } from 'react-native';
+import { colors, radius, shadow, spacing } from '../theme/tokens';
 
-export function Card({ children }: { children: ReactNode }) {
-  return <View style={styles.card}>{children}</View>;
+interface CardProps {
+  children: ReactNode;
+  style?: ViewStyle;
+  noPadding?: boolean;
+}
+
+export function Card({ children, style, noPadding = false }: CardProps) {
+  return (
+    <View style={[styles.card, noPadding && styles.noPad, style]}>
+      {children}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -13,5 +23,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1,
     padding: spacing.lg,
+    ...shadow.sm,
+  },
+  noPad: {
+    padding: 0,
   },
 });
